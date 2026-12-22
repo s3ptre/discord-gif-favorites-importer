@@ -12,3 +12,4 @@ A client-side React + TypeScript + Vite web app for inspecting, filtering, dedup
 ```bash
 npm install
 npm run dev
+```
