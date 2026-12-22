@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AppStep, FilterMode, GifItem, ParseResult } from './types/gif';
 import { parseGifExportFile } from './utils/parser';
 import { LandingView } from './components/LandingView';
