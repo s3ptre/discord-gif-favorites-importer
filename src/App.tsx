@@ -8,6 +8,15 @@ import { ExportView } from './components/ExportView';
 import { PreviewModal } from './components/PreviewModal';
 import { ScriptGuideModal } from './components/ScriptGuideModal';
 import { WebhookStagingModal } from './components/WebhookStagingModal';
+import { DisclaimerModal, DISCLAIMER_STORAGE_KEY } from './components/DisclaimerModal';
+
+function readDisclaimerAccepted(): boolean {
+  try {
+    return window.localStorage.getItem(DISCLAIMER_STORAGE_KEY) === 'accepted';
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const [step, setStep] = useState<AppStep>('landing');
@@ -21,7 +30,19 @@ export default function App() {
   const [previewItem, setPreviewItem] = useState<GifItem | null>(null);
   const [isScriptGuideOpen, setIsScriptGuideOpen] = useState(false);
   const [isWebhookOpen, setIsWebhookOpen] = useState(false);
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(readDisclaimerAccepted);
+  const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const handleAcceptDisclaimer = () => {
+    try {
+      window.localStorage.setItem(DISCLAIMER_STORAGE_KEY, 'accepted');
+    } catch {
+      // Ignore storage errors; state still allows session use
+    }
+    setDisclaimerAccepted(true);
+    setIsDisclaimerOpen(false);
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -29,6 +50,10 @@ export default function App() {
   };
 
   const handleFileSelected = async (file: File) => {
+    if (!disclaimerAccepted) {
+      setIsDisclaimerOpen(true);
+      return;
+    }
     setError(null);
     setIsLoading(true);
     try {
@@ -126,7 +151,7 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setIsWebhookOpen(true)}
+              onClick={() => (disclaimerAccepted ? setIsWebhookOpen(true) : setIsDisclaimerOpen(true))}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#dbdee1] transition-colors hover:border-[#5865F2]/50 hover:text-white"
             >
               <Webhook className="h-3.5 w-3.5 text-[#8a94ff]" />
@@ -134,7 +159,9 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setIsScriptGuideOpen(true)}
+              onClick={() =>
+                disclaimerAccepted ? setIsScriptGuideOpen(true) : setIsDisclaimerOpen(true)
+              }
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#dbdee1] transition-colors hover:border-[#5865F2]/50 hover:text-white"
             >
               <Terminal className="h-3.5 w-3.5 text-[#8a94ff]" />
@@ -223,18 +250,39 @@ export default function App() {
       />
 
       <ScriptGuideModal
-        isOpen={isScriptGuideOpen}
+        isOpen={disclaimerAccepted && isScriptGuideOpen}
         onClose={() => setIsScriptGuideOpen(false)}
         selectedItems={selectedItems}
         onCopyText={copyText}
       />
 
       <WebhookStagingModal
-        isOpen={isWebhookOpen}
+        isOpen={disclaimerAccepted && isWebhookOpen}
         onClose={() => setIsWebhookOpen(false)}
         selectedItems={selectedItems}
         onCopyText={copyText}
       />
+
+      <DisclaimerModal
+        isOpen={!disclaimerAccepted || isDisclaimerOpen}
+        mustAccept={!disclaimerAccepted}
+        onAccept={handleAcceptDisclaimer}
+        onClose={() => setIsDisclaimerOpen(false)}
+      />
+
+      <footer className="relative z-10 border-t border-white/10 bg-[#0b0d12]/80 py-5 text-center text-xs text-[#949ba4]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4">
+          <span>100% Client-Side &middot; No Backend &middot; No Cookies</span>
+          <span className="text-white/20">&bull;</span>
+          <button
+            type="button"
+            onClick={() => setIsDisclaimerOpen(true)}
+            className="font-medium text-[#8a94ff] underline-offset-2 hover:underline"
+          >
+            Terms &amp; Safety
+          </button>
+        </div>
+      </footer>
 
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-[#5865f2]/60 bg-[#2b2d31] px-4 py-2.5 text-sm font-medium text-white shadow-xl">

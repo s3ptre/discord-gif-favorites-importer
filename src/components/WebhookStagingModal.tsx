@@ -46,6 +46,7 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
   // Strictly in-memory: never persisted to localStorage, cookies, or files
   const [webhookUrl, setWebhookUrl] = useState('');
   const [showWebhook, setShowWebhook] = useState(false);
+  const [confirmedTarget, setConfirmedTarget] = useState(false);
   const [chunkSize, setChunkSize] = useState<number>(5);
   const [delayMs, setDelayMs] = useState<number>(2000);
   const [runState, setRunState] = useState<RunState>('idle');
@@ -97,7 +98,7 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
   };
 
   const handleStart = async () => {
-    if (!isValidUrl || selectedItems.length === 0) return;
+    if (!isValidUrl || !confirmedTarget || selectedItems.length === 0) return;
 
     abortedRef.current = false;
     pausedRef.current = false;
@@ -306,6 +307,20 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
                 <code>discordapp.com</code>).
               </p>
             )}
+
+            <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 bg-[#0b0d12] p-2.5 text-xs text-[#b5bac1] transition-colors hover:border-[#5865F2]/40">
+              <input
+                type="checkbox"
+                checked={confirmedTarget}
+                onChange={(e) => setConfirmedTarget(e.target.checked)}
+                disabled={runState === 'running' || runState === 'paused'}
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#5865F2]"
+              />
+              <span>
+                I confirm this webhook URL points to my own target channel. Messages posted via
+                webhook go directly to that channel and <strong>cannot be undone</strong>.
+              </span>
+            </label>
           </div>
 
           {/* Batch controls */}
@@ -365,6 +380,7 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
                   type="button"
                   disabled={
                     !isValidUrl ||
+                    !confirmedTarget ||
                     selectedItems.length === 0 ||
                     runState === 'running' ||
                     runState === 'paused'
