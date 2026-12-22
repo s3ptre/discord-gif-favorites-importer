@@ -25,6 +25,7 @@ interface GalleryViewProps {
   onToggleItem: (id: string) => void;
   onSelectAll: () => void;
   onDeselectAll: () => void;
+  onDeselectExpired: () => void;
   onPreview: (item: GifItem) => void;
   onGenerateImport: () => void;
   onResetFile: () => void;
@@ -44,11 +45,15 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   onToggleItem,
   onSelectAll,
   onDeselectAll,
+  onDeselectExpired,
   onPreview,
   onGenerateImport,
   onResetFile,
 }) => {
   const selectedCount = selectedIds.size;
+  const expiredSelectedCount = items.filter(
+    (item) => item.isExpiringDiscordCdn && selectedIds.has(item.id)
+  ).length;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -84,6 +89,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#383a40] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#4e5058]"
           >
             <Square className="h-4 w-4" /> Deselect All
+          </button>
+          <button
+            type="button"
+            disabled={expiredSelectedCount === 0}
+            onClick={onDeselectExpired}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-sm font-medium text-amber-200 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <AlertTriangle className="h-4 w-4 text-amber-400" /> Untick Expired ({expiredSelectedCount})
           </button>
           <button
             type="button"

@@ -85,6 +85,18 @@ export default function App() {
     setSelectedIds(new Set());
   };
 
+  const deselectExpired = () => {
+    const expiredIds = new Set(items.filter((i) => i.isExpiringDiscordCdn).map((i) => i.id));
+    setSelectedIds((prev) => {
+      const next = new Set<string>();
+      for (const id of prev) {
+        if (!expiredIds.has(id)) next.add(id);
+      }
+      return next;
+    });
+    showToast(`Unticked ${expiredIds.size} expiring Discord CDN GIF(s)`);
+  };
+
   const copyText = (text: string, label: string) => {
     navigator.clipboard?.writeText(text).then(
       () => showToast(`${label} copied to clipboard`),
@@ -183,6 +195,7 @@ export default function App() {
             onToggleItem={toggleItem}
             onSelectAll={selectAll}
             onDeselectAll={deselectAll}
+            onDeselectExpired={deselectExpired}
             onPreview={setPreviewItem}
             onGenerateImport={() => setStep('export')}
             onResetFile={() => {
