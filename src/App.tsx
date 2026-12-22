@@ -88,28 +88,53 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1e1f22] text-[#f2f3f5]">
-      <header className="sticky top-0 z-30 border-b border-[#3f4147] bg-[#1e1f22]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <div className="relative min-h-screen bg-[#0b0d12] text-[#f2f3f5] overflow-x-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(88,101,242,0.18),transparent_65%)]"
+      />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d12]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5">
           <button
             type="button"
             onClick={() => setStep('landing')}
-            className="text-left text-sm font-bold tracking-tight text-white hover:text-[#8a94ff]"
+            className="flex items-center gap-2.5 text-left text-sm font-bold tracking-tight text-white transition-colors hover:text-[#8a94ff]"
           >
-            GIF Favorites Importer
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#5865F2]/20 text-[#8a94ff] ring-1 ring-[#5865F2]/40">
+              ✦
+            </span>
+            <span>GIF Favorites Importer</span>
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-[#949ba4]">
-            <span className={step === 'landing' ? 'font-semibold text-white' : ''}>1. Upload</span>
-            <span>→</span>
-            <span className={step === 'gallery' ? 'font-semibold text-white' : ''}>2. Select</span>
-            <span>→</span>
-            <span className={step === 'export' ? 'font-semibold text-white' : ''}>3. Export</span>
+          <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#111318]/90 px-2.5 py-1 text-xs text-[#949ba4]">
+            <span
+              className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                step === 'landing' ? 'bg-[#5865F2] font-semibold text-white' : ''
+              }`}
+            >
+              1. Upload
+            </span>
+            <span className="text-white/25">→</span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                step === 'gallery' ? 'bg-[#5865F2] font-semibold text-white' : ''
+              }`}
+            >
+              2. Select
+            </span>
+            <span className="text-white/25">→</span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                step === 'export' ? 'bg-[#5865F2] font-semibold text-white' : ''
+              }`}
+            >
+              3. Export
+            </span>
           </div>
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
         {step === 'landing' && (
           <LandingView
             onFileSelected={handleFileSelected}
