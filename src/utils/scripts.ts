@@ -1,55 +1,97 @@
-export const EXPORT_CONSOLE_SCRIPT = `(() => {
-  // Collects GIF URLs currently loaded in the page DOM / GIF picker
-  const urls = new Set();
+export const EXPORT_CONSOLE_SCRIPT = `(async () => {
+  // Match Discord's virtualized GIF results scroller (handles hashed suffixes)
+  const scroller =
+    document.querySelector('[class*="results_"][class*="scrollerBase_"]') ||
+    document.querySelector('[class*="results_"]');
 
-  const isGifLike = (str) =>
-    typeof str === 'string' &&
-    /^https?:\\/\\/.+/i.test(str) &&
-    (str.includes('.gif') ||
-      str.includes('.mp4') ||
-      str.includes('.webm') ||
-      str.includes('tenor.com') ||
-      str.includes('giphy.com') ||
-      str.includes('images-ext-') ||
-      str.includes('media.discordapp.net') ||
-      str.includes('cdn.discordapp.com') ||
-      str.includes('.webp'));
-
-  // 1. Scan visible images & videos (open your GIF Favorites picker and scroll through it first)
-  document.querySelectorAll('img, video, source, a').forEach((el) => {
-    const src = el.currentSrc || el.src || el.href;
-    if (isGifLike(src)) urls.add(src);
-  });
-
-  // 2. Scan localStorage values for any cached GIF URLs
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    const val = localStorage.getItem(key) || '';
-    const matches = val.match(/https?:\\/\\/[^"'\\s\\\\]+(?:gif|webp|tenor\\.com|giphy\\.com)[^"'\\s\\\\]*/gi);
-    if (matches) matches.forEach((m) => urls.add(m));
-  }
-
-  const list = [...urls].filter((u) => !u.includes('/avatars/') && !u.includes('/icons/'));
-  if (!list.length) {
-    console.warn('No GIF URLs found. Open the GIF picker → Favorites tab, scroll down to load them, and re-run.');
+  if (!scroller) {
+    console.error('Could not find [class*="results_"]. Make sure the GIF picker Favorites tab is open.');
     return;
   }
 
-  const download = (name, content, type) => {
-    const blob = new Blob([content], { type });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+  const entries = new Map(); // url -> { url, label, type }
+
+  const collectVisible = () => {
+    scroller.querySelectorAll('[class*="result_"]').forEach(card => {
+      const media = card.querySelector('img[class*="gif_"], video[class*="gif_"], img[src], video[src]');
+      if (!media) return;
+
+      const src = media.currentSrc || media.getAttribute('src') || '';
+      if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
+
+      const label = (card.getAttribute('aria-label') || media.alt || '').trim();
+      const type = media.tagName.toLowerCase();
+      entries.set(src, { url: src, label, type });
+    });
   };
 
-  download('discord-gif-favorites.json', JSON.stringify(list, null, 2), 'application/json');
-  download('discord-gif-favorites.txt', list.join('\\n'), 'text/plain');
+  // Start from the top so virtualized items aren't skipped
+  scroller.scrollTop = 0;
+  await new Promise(r => setTimeout(r, 300));
 
-  console.log(\`Exported \${list.length} GIF URLs to discord-gif-favorites.json and .txt\`);
+  const contentEl = scroller.querySelector('[class*="content_"]');
+  let stallCount = 0;
+  let lastCollectedCount = 0;
+  let step = 0;
+
+  console.log('Collecting GIFs from scroller...');
+
+  while (stallCount < 6 && step < 400) {
+    collectVisible();
+
+    const prevTop = scroller.scrollTop;
+    const maxScroll = Math.max(
+      scroller.scrollHeight - scroller.clientHeight,
+      contentEl ? contentEl.scrollHeight - scroller.clientHeight : 0
+    );
+
+    const nextTop = Math.min(prevTop + Math.floor(scroller.clientHeight * 0.65), maxScroll);
+    scroller.scrollTop = nextTop;
+
+    // Wait for Discord to render virtualized rows
+    await new Promise(r => setTimeout(r, 450));
+    collectVisible();
+
+    const moved = Math.abs(scroller.scrollTop - prevTop) > 2;
+    const grew = entries.size > lastCollectedCount;
+
+    if (!moved && !grew) {
+      stallCount++;
+    } else if (!grew && scroller.scrollTop >= maxScroll - 4) {
+      stallCount++;
+    } else {
+      stallCount = 0;
+    }
+
+    lastCollectedCount = entries.size;
+    step++;
+
+    if (step % 10 === 0) {
+      console.log(\`Progress: \${entries.size} unique GIF/video URLs (scrollTop: \${Math.round(scroller.scrollTop)}/\${Math.round(maxScroll)})\`);
+    }
+  }
+
+  const list = Array.from(entries.values());
+  console.log(\`Done. Collected \${list.length} unique URLs.\`);
+
+  // 1) Plain URL list (one per line) for easy pasting into your converter
+  const urlsTxt = list.map(x => x.url).join('\\n');
+  const blobUrls = new Blob([urlsTxt], { type: 'text/plain;charset=utf-8' });
+  const a1 = document.createElement('a');
+  a1.href = URL.createObjectURL(blobUrls);
+  a1.download = 'discord-favorite-gifs.txt';
+  a1.click();
+  URL.revokeObjectURL(a1.href);
+
+  // 2) Optional JSON with aria-label & tag (img vs video)
+  const blobJson = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a2 = document.createElement('a');
+  a2.href = URL.createObjectURL(blobJson);
+  a2.download = 'discord-favorite-gifs.json';
+  a2.click();
+  URL.revokeObjectURL(a2.href);
+
+  window.__discordFavGifs = list;
 })();`;
 
 export function buildRestoreConsoleScript(urls: string[]): string {
