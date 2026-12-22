@@ -8,6 +8,7 @@ import {
   FileText,
   Info,
   Terminal,
+  Webhook,
 } from 'lucide-react';
 import { GifItem } from '../types/gif';
 import { buildImportPack, buildMarkdownChecklist, downloadTextFile } from '../utils/exporter';
@@ -19,6 +20,7 @@ interface ExportViewProps {
   onBackToGallery: () => void;
   onCopyText: (text: string, label: string) => void;
   onOpenScriptGuide: () => void;
+  onOpenWebhookStaging: () => void;
 }
 
 export const ExportView: React.FC<ExportViewProps> = ({
@@ -26,6 +28,7 @@ export const ExportView: React.FC<ExportViewProps> = ({
   onBackToGallery,
   onCopyText,
   onOpenScriptGuide,
+  onOpenWebhookStaging,
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -91,6 +94,13 @@ export const ExportView: React.FC<ExportViewProps> = ({
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1e222d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2a2f3d]"
             >
               <Terminal className="h-4 w-4 text-[#8a94ff]" /> 5-Step Script Guide
+            </button>
+            <button
+              type="button"
+              onClick={onOpenWebhookStaging}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1e222d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2a2f3d]"
+            >
+              <Webhook className="h-4 w-4 text-[#8a94ff]" /> Webhook Staging
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Terminal } from 'lucide-react';
+import { Terminal, Webhook } from 'lucide-react';
 import { AppStep, FilterMode, GifItem, ParseResult } from './types/gif';
 import { parseGifExportFile } from './utils/parser';
 import { LandingView } from './components/LandingView';
@@ -7,6 +7,7 @@ import { GalleryView } from './components/GalleryView';
 import { ExportView } from './components/ExportView';
 import { PreviewModal } from './components/PreviewModal';
 import { ScriptGuideModal } from './components/ScriptGuideModal';
+import { WebhookStagingModal } from './components/WebhookStagingModal';
 
 export default function App() {
   const [step, setStep] = useState<AppStep>('landing');
@@ -19,6 +20,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [previewItem, setPreviewItem] = useState<GifItem | null>(null);
   const [isScriptGuideOpen, setIsScriptGuideOpen] = useState(false);
+  const [isWebhookOpen, setIsWebhookOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -109,7 +111,15 @@ export default function App() {
             <span>GIF Favorites Importer</span>
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsWebhookOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#dbdee1] transition-colors hover:border-[#5865F2]/50 hover:text-white"
+            >
+              <Webhook className="h-3.5 w-3.5 text-[#8a94ff]" />
+              <span className="hidden sm:inline">Webhook Staging</span>
+            </button>
             <button
               type="button"
               onClick={() => setIsScriptGuideOpen(true)}
@@ -188,6 +198,7 @@ export default function App() {
             onBackToGallery={() => setStep('gallery')}
             onCopyText={copyText}
             onOpenScriptGuide={() => setIsScriptGuideOpen(true)}
+            onOpenWebhookStaging={() => setIsWebhookOpen(true)}
           />
         )}
       </main>
@@ -201,6 +212,13 @@ export default function App() {
       <ScriptGuideModal
         isOpen={isScriptGuideOpen}
         onClose={() => setIsScriptGuideOpen(false)}
+        selectedItems={selectedItems}
+        onCopyText={copyText}
+      />
+
+      <WebhookStagingModal
+        isOpen={isWebhookOpen}
+        onClose={() => setIsWebhookOpen(false)}
         selectedItems={selectedItems}
         onCopyText={copyText}
       />
