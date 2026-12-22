@@ -12,6 +12,7 @@ import {
 import { GifItem } from '../types/gif';
 import { buildImportPack, buildMarkdownChecklist, downloadTextFile } from '../utils/exporter';
 import { buildRestoreConsoleScript } from '../utils/scripts';
+import { VsCodeBlock } from './VsCodeBlock';
 
 interface ExportViewProps {
   selectedItems: GifItem[];
@@ -47,13 +48,13 @@ export const ExportView: React.FC<ExportViewProps> = ({
       <button
         type="button"
         onClick={onBackToGallery}
-        className="mb-6 inline-flex items-center gap-2 rounded-lg bg-[#2b2d31] px-3.5 py-2 text-sm font-medium text-[#dbdee1] hover:bg-[#383a40]"
+        className="mb-6 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#111318] px-3.5 py-2 text-sm font-medium text-[#dbdee1] transition-colors hover:bg-[#1a1e29]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Selection
       </button>
 
-      <div className="rounded-2xl border border-[#3f4147] bg-[#2b2d31] p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#3f4147] pb-5">
+      <div className="rounded-2xl border border-white/10 bg-[#111318]/90 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <h2 className="text-2xl font-bold text-white">Discord Import Pack Ready</h2>
             <p className="mt-1 text-sm text-[#b5bac1]">
@@ -94,7 +95,7 @@ export const ExportView: React.FC<ExportViewProps> = ({
           </div>
         </div>
 
-        <div className="mt-6 rounded-xl border border-white/10 bg-[#161922] p-4">
+        <div className="mt-6 space-y-3 rounded-xl border border-white/10 bg-[#161922] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-white">
@@ -104,33 +105,17 @@ export const ExportView: React.FC<ExportViewProps> = ({
                 Paste into Discord DevTools Console, then run <code className="rounded bg-black/40 px-1">gifRestore.nextBatch()</code> to copy 5 URLs at a time.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => copyWithFeedback('restore-js', restoreScript, 'Restore Console JS')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#5865f2] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4752c4]"
-              >
-                {copiedKey === 'restore-js' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" /> Copy Restore JS
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadTextFile('discord-gif-restore.js', restoreScript, 'application/javascript')
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1e222d] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2a2f3d]"
-              >
-                <Download className="h-3.5 w-3.5" /> Download .js
-              </button>
-            </div>
           </div>
+          <VsCodeBlock
+            filename="discord-gif-restore.js"
+            breadcrumb="generated-restore"
+            code={restoreScript}
+            maxHeightClass="max-h-[240px]"
+            onCopy={(text) => copyWithFeedback('restore-js', text, 'Restore Console JS')}
+            onDownload={() =>
+              downloadTextFile('discord-gif-restore.js', restoreScript, 'application/javascript')
+            }
+          />
         </div>
 
         <div className="mt-6 rounded-xl border border-[#5865f2]/35 bg-[#5865f2]/10 p-4 text-sm text-[#dce0ff]">

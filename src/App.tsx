@@ -152,6 +152,7 @@ export default function App() {
         {step === 'landing' && (
           <LandingView
             onFileSelected={handleFileSelected}
+            onCopyText={copyText}
             error={error}
             isLoading={isLoading}
           />

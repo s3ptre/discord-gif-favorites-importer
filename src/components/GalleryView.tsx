@@ -53,7 +53,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       {/* Header stats */}
-      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#3f4147] bg-[#2b2d31] p-5 lg:flex-row lg:items-center">
+      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#111318]/90 p-5 lg:flex-row lg:items-center">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-[#8a94ff]" />
