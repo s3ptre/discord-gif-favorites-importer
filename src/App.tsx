@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Terminal } from 'lucide-react';
 import { AppStep, FilterMode, GifItem, ParseResult } from './types/gif';
 import { parseGifExportFile } from './utils/parser';
 import { LandingView } from './components/LandingView';
 import { GalleryView } from './components/GalleryView';
 import { ExportView } from './components/ExportView';
 import { PreviewModal } from './components/PreviewModal';
+import { ScriptGuideModal } from './components/ScriptGuideModal';
 
 export default function App() {
   const [step, setStep] = useState<AppStep>('landing');
@@ -16,6 +18,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [previewItem, setPreviewItem] = useState<GifItem | null>(null);
+  const [isScriptGuideOpen, setIsScriptGuideOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -106,7 +109,17 @@ export default function App() {
             <span>GIF Favorites Importer</span>
           </button>
 
-          <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#111318]/90 px-2.5 py-1 text-xs text-[#949ba4]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsScriptGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#dbdee1] transition-colors hover:border-[#5865F2]/50 hover:text-white"
+            >
+              <Terminal className="h-3.5 w-3.5 text-[#8a94ff]" />
+              <span>Console Scripts</span>
+            </button>
+
+            <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/10 bg-[#111318]/90 px-2.5 py-1 text-xs text-[#949ba4]">
             <span
               className={`rounded-full px-2.5 py-0.5 transition-colors ${
                 step === 'landing' ? 'bg-[#5865F2] font-semibold text-white' : ''
@@ -130,6 +143,7 @@ export default function App() {
             >
               3. Export
             </span>
+            </div>
           </div>
         </div>
       </header>
@@ -172,6 +186,7 @@ export default function App() {
             selectedItems={selectedItems}
             onBackToGallery={() => setStep('gallery')}
             onCopyText={copyText}
+            onOpenScriptGuide={() => setIsScriptGuideOpen(true)}
           />
         )}
       </main>
@@ -180,6 +195,13 @@ export default function App() {
         item={previewItem}
         onClose={() => setPreviewItem(null)}
         onCopyUrl={(url) => copyText(url, 'GIF URL')}
+      />
+
+      <ScriptGuideModal
+        isOpen={isScriptGuideOpen}
+        onClose={() => setIsScriptGuideOpen(false)}
+        selectedItems={selectedItems}
+        onCopyText={copyText}
       />
 
       {toast && (
