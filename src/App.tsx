@@ -142,6 +142,10 @@ export default function App() {
     <div className="relative min-h-screen bg-[#0b0d12] text-[#f2f3f5] overflow-x-hidden">
       <div
         aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_85%_70%_at_50%_0%,#000_35%,transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(88,101,242,0.18),transparent_65%)]"
       />
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d12]/80 backdrop-blur-md">
