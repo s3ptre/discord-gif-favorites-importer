@@ -76,6 +76,22 @@ export const GifCard: React.FC<GifCardProps> = ({
           <Check className="h-4 w-4 stroke-[3]" />
         </div>
 
+        {/* Proxy / MP4 badges */}
+        {(item.isProxy || item.isVideo) && (
+          <div className="absolute bottom-2 left-2 flex items-center gap-1">
+            {item.isProxy && (
+              <span className="rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#8a94ff] ring-1 ring-white/10 backdrop-blur-sm">
+                Proxy
+              </span>
+            )}
+            {item.isVideo && (
+              <span className="rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 ring-1 ring-white/10 backdrop-blur-sm">
+                MP4
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Quick actions */}
         <div
           onClick={(e) => e.stopPropagation()}

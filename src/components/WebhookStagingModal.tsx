@@ -27,6 +27,8 @@ interface WebhookStagingModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedItems: GifItem[];
+  preferUnwrapped: boolean;
+  onTogglePreferUnwrapped: () => void;
   onCopyText: (text: string, label: string) => void;
 }
 
@@ -41,6 +43,8 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
   isOpen,
   onClose,
   selectedItems,
+  preferUnwrapped,
+  onTogglePreferUnwrapped,
   onCopyText,
 }) => {
   // Strictly in-memory: never persisted to localStorage, cookies, or files
@@ -438,7 +442,20 @@ export const WebhookStagingModal: React.FC<WebhookStagingModalProps> = ({
               </button>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#dbdee1]">
+                <input
+                  type="checkbox"
+                  checked={preferUnwrapped}
+                  onChange={onTogglePreferUnwrapped}
+                  disabled={runState === 'running' || runState === 'paused'}
+                  className="h-3.5 w-3.5 rounded accent-[#5865F2]"
+                />
+                <span>Prefer unwrapped / GIF candidates</span>
+              </label>
+            </div>
+
+            <div className="mt-3">
               <div className="mb-1.5 flex items-center justify-between text-xs text-[#949ba4]">
                 <span>{statusMessage ?? 'Ready to stage selected GIFs.'}</span>
                 <span>

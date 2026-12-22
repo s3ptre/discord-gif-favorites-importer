@@ -17,6 +17,8 @@ import { VsCodeBlock } from './VsCodeBlock';
 
 interface ExportViewProps {
   selectedItems: GifItem[];
+  preferUnwrapped: boolean;
+  onTogglePreferUnwrapped: () => void;
   onBackToGallery: () => void;
   onCopyText: (text: string, label: string) => void;
   onOpenScriptGuide: () => void;
@@ -25,6 +27,8 @@ interface ExportViewProps {
 
 export const ExportView: React.FC<ExportViewProps> = ({
   selectedItems,
+  preferUnwrapped,
+  onTogglePreferUnwrapped,
   onBackToGallery,
   onCopyText,
   onOpenScriptGuide,
@@ -64,6 +68,15 @@ export const ExportView: React.FC<ExportViewProps> = ({
               <strong className="text-[#8a94ff]">{selectedItems.length}</strong> GIF(s) prepared for
               backup, staging, and manual restoration.
             </p>
+            <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-xs text-[#dbdee1]">
+              <input
+                type="checkbox"
+                checked={preferUnwrapped}
+                onChange={onTogglePreferUnwrapped}
+                className="h-3.5 w-3.5 rounded accent-[#5865F2]"
+              />
+              <span>Prefer unwrapped / GIF candidates (for Discord proxy &amp; Tenor MP4 links)</span>
+            </label>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <button

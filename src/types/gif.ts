@@ -8,6 +8,10 @@ export interface GifItem {
   kind: MediaKind;
   sourceDomain: string;
   isExpiringDiscordCdn: boolean;
+  isProxy?: boolean;
+  isVideo?: boolean;
+  normalizedUrl?: string;
+  gifCandidateUrl?: string;
   rawMeta?: Record<string, unknown>;
 }
 

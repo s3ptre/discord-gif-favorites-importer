@@ -48,6 +48,45 @@ function extractLabel(url: string, fallbackIndex: number, rawMeta?: Record<strin
   return `GIF #${fallbackIndex + 1}`;
 }
 
+function unwrapDiscordProxyUrl(url: string): { isProxy: boolean; normalizedUrl: string } {
+  try {
+    const parsed = new URL(url);
+    if (/^images-ext-\d+\.discordapp\.net$/i.test(parsed.hostname)) {
+      const match = parsed.pathname.match(/^\/external\/[^/]+\/(https?)\/(.+)$/i);
+      if (match) {
+        const proto = match[1].toLowerCase();
+        let rest = match[2];
+        try {
+          rest = decodeURIComponent(rest);
+        } catch {
+          // Keep raw if not valid URI encoding
+        }
+        const unwrapped = `${proto}://${rest.replace(/^\/+/, '')}${parsed.search}`;
+        return { isProxy: true, normalizedUrl: unwrapped };
+      }
+      return { isProxy: true, normalizedUrl: url };
+    }
+  } catch {
+    // Fallback below
+  }
+  return { isProxy: false, normalizedUrl: url };
+}
+
+function getTenorGifCandidate(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.toLowerCase() === 'media.tenor.com' && /\.mp4$/i.test(parsed.pathname)) {
+      const gifPath = parsed.pathname
+        .replace(/AAAP[os]\//i, 'AAAAC/')
+        .replace(/\.mp4$/i, '.gif');
+      return `${parsed.origin}${gifPath}${parsed.search}`;
+    }
+  } catch {
+    // Ignore invalid URL
+  }
+  return undefined;
+}
+
 function toGifItem(
   url: string,
   index: number,
@@ -67,14 +106,23 @@ function toGifItem(
     return null;
   }
 
+  const { isProxy, normalizedUrl } = unwrapDiscordProxyUrl(trimmed);
+  const kind = detectMediaKind(normalizedUrl);
+  const isVideo = kind === 'video';
+  const gifCandidateUrl = getTenorGifCandidate(normalizedUrl);
+
   return {
     id: `gif-${index}-${Math.random().toString(36).slice(2, 8)}`,
     url: trimmed,
-    normalizedKey: normalizeUrlKey(trimmed),
-    label: extractLabel(trimmed, index, rawMeta),
-    kind: detectMediaKind(trimmed),
+    normalizedKey: normalizeUrlKey(normalizedUrl),
+    label: extractLabel(normalizedUrl, index, rawMeta),
+    kind,
     sourceDomain: parsed.hostname.toLowerCase(),
     isExpiringDiscordCdn: isDiscordExpiringCdn(trimmed),
+    isProxy,
+    isVideo,
+    normalizedUrl: isProxy ? normalizedUrl : undefined,
+    gifCandidateUrl,
     rawMeta,
   };
 }

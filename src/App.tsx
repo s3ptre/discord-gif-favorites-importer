@@ -32,6 +32,7 @@ export default function App() {
   const [isWebhookOpen, setIsWebhookOpen] = useState(false);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(readDisclaimerAccepted);
   const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false);
+  const [preferUnwrapped, setPreferUnwrapped] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const handleAcceptDisclaimer = () => {
@@ -92,6 +93,14 @@ export default function App() {
     () => items.filter((item) => selectedIds.has(item.id)),
     [items, selectedIds]
   );
+
+  const exportItems = useMemo(() => {
+    if (!preferUnwrapped) return selectedItems;
+    return selectedItems.map((item) => {
+      const preferredUrl = item.gifCandidateUrl ?? item.normalizedUrl ?? item.url;
+      return preferredUrl === item.url ? item : { ...item, url: preferredUrl };
+    });
+  }, [selectedItems, preferUnwrapped]);
 
   const toggleItem = (id: string) => {
     setSelectedIds((prev) => {
@@ -234,7 +243,9 @@ export default function App() {
 
         {step === 'export' && (
           <ExportView
-            selectedItems={selectedItems}
+            selectedItems={exportItems}
+            preferUnwrapped={preferUnwrapped}
+            onTogglePreferUnwrapped={() => setPreferUnwrapped((v) => !v)}
             onBackToGallery={() => setStep('gallery')}
             onCopyText={copyText}
             onOpenScriptGuide={() => setIsScriptGuideOpen(true)}
@@ -252,14 +263,16 @@ export default function App() {
       <ScriptGuideModal
         isOpen={disclaimerAccepted && isScriptGuideOpen}
         onClose={() => setIsScriptGuideOpen(false)}
-        selectedItems={selectedItems}
+        selectedItems={exportItems}
         onCopyText={copyText}
       />
 
       <WebhookStagingModal
         isOpen={disclaimerAccepted && isWebhookOpen}
         onClose={() => setIsWebhookOpen(false)}
-        selectedItems={selectedItems}
+        selectedItems={exportItems}
+        preferUnwrapped={preferUnwrapped}
+        onTogglePreferUnwrapped={() => setPreferUnwrapped((v) => !v)}
         onCopyText={copyText}
       />
 

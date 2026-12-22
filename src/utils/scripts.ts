@@ -6,8 +6,11 @@ export const EXPORT_CONSOLE_SCRIPT = `(() => {
     typeof str === 'string' &&
     /^https?:\\/\\/.+/i.test(str) &&
     (str.includes('.gif') ||
+      str.includes('.mp4') ||
+      str.includes('.webm') ||
       str.includes('tenor.com') ||
       str.includes('giphy.com') ||
+      str.includes('images-ext-') ||
       str.includes('media.discordapp.net') ||
       str.includes('cdn.discordapp.com') ||
       str.includes('.webp'));
